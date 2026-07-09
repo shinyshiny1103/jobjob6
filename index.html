@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>고객 정보 수집</title>
+  <!-- Tailwind CSS CDN for Modern UI styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* 375px 이하 화면에서도 완벽히 대응하고 가로 스크롤을 방지하기 위한 스타일 설정 */
+    body {
+      word-break: keep-all;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    }
+    input, select, textarea {
+      font-size: 16px !important; /* 모바일 Safari 등에서 auto-zoom 방지 */
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8 transition-all duration-300">
+    
+    <!-- 1. 입력 폼 영역 -->
+    <div id="form-container">
+      <div class="text-center mb-8">
+        <h1 class="text-2xl font-bold text-slate-800 tracking-tight">고객 정보 등록</h1>
+        <p class="text-sm text-slate-500 mt-2">필수 정보를 입력해 주세요.</p>
+      </div>
+
+      <form id="info-form" class="space-y-5" novalidate>
+        
+        <!-- 이름 (Name) -->
+        <div>
+          <label for="name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            이름 <span class="text-red-500">*</span>
+          </label>
+          <input 
+            type="text" 
+            id="name" 
+            name="name" 
+            placeholder="홍길동"
+            maxlength="50"
+            class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+          >
+          <p id="error-name" class="text-xs text-red-500 mt-1 hidden"></p>
+        </div>
+
+        <!-- 전화번호 (Phone) -->
+        <div>
+          <label for="phone" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            전화번호 <span class="text-red-500">*</span>
+          </label>
+          <input 
+            type="tel" 
+            id="phone" 
+            name="phone" 
+            placeholder="010-1234-5678"
+            class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+          >
+          <p id="error-phone" class="text-xs text-red-500 mt-1 hidden"></p>
+        </div>
+
+        <!-- 이메일 (Email) - 선택 -->
+        <div>
+          <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            이메일 <span class="text-slate-400 font-normal">(선택)</span>
+          </label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            placeholder="example@email.com"
+            class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+          >
+          <p id="error-email" class="text-xs text-red-500 mt-1 hidden"></p>
+        </div>
+
+        <!-- 주소 (Address) - 선택 -->
+        <div>
+          <label for="address" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            주소 <span class="text-slate-400 font-normal">(선택)</span>
+          </label>
+          <div class="relative">
+            <select 
+              id="address" 
+              name="address" 
+              class="w-full px-4 py-3 rounded-lg border border-slate-200 bg-white appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+            >
+              <option value="">주소를 선택해 주세요</option>
+              <option value="선택 1">선택 1</option>
+              <option value="선택 2">선택 2</option>
+            </select>
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-400">
+              <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 메모 (Memo) - 선택 -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="memo" class="block text-sm font-semibold text-slate-700">
+              메모 <span class="text-slate-400 font-normal">(선택)</span>
+            </label>
+            <span id="memo-counter" class="text-xs text-slate-400">0 / 500자</span>
+          </div>
+          <textarea 
+            id="memo" 
+            name="memo" 
+            rows="3" 
+            maxlength="500"
+            placeholder="기타 요청 사항이나 메모를 남겨주세요."
+            class="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors resize-none"
+          ></textarea>
+          <p id="error-memo" class="text-xs text-red-500 mt-1 hidden"></p>
+        </div>
+
+        <!-- 제출 버튼 -->
+        <button 
+          type="submit" 
+          id="submit-btn"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3.5 rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-blue-500/40 active:scale-[0.99] flex items-center justify-center gap-2"
+        >
+          제출하기
+        </button>
+
+        <!-- 전역 에러 안내 영역 -->
+        <div id="global-error" class="p-3 bg-red-50 border border-red-100 rounded-lg text-xs text-red-600 hidden leading-relaxed"></div>
+
+        <p class="text-center text-[11px] text-slate-400 mt-6 leading-normal">
+          입력하신 정보는 안전하게 저장되며 화면에 공개되지 않습니다.
+        </p>
+      </form>
+    </div>
+
+    <!-- 2. 완료 화면 영역 -->
+    <div id="success-container" class="hidden text-center py-8">
+      <div class="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-6">
+        <svg class="w-8 h-8 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-slate-800 tracking-tight">제출되었습니다 ✓</h2>
+      <p class="text-sm text-slate-500 mt-3 leading-relaxed">
+        정보가 성공적으로 기록되었습니다.<br>안전하게 관리자 측에 전송되었습니다.
+      </p>
+      <button 
+        id="reset-btn"
+        class="mt-8 px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-medium rounded-lg transition-colors focus:outline-none"
+      >
+        다시 작성하기
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Javascript Logic -->
+  <script type="module">
+    // --- config.js 역할 정의 ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyAQSWm4UuFe27z3S-tGACn4hBVwHQQOIzQ",
+      authDomain: "jobjob-2e07a.firebaseapp.com",
+      projectId: "jobjob-2e07a",
+      storageBucket: "jobjob-2e07a.firebasestorage.app",
+      messagingSenderId: "120558161110",
+      appId: "1:120558161110:web:f5f1d6c3571674763acd77"
+    };
+
+    // --- app.js 역할 정의 (Firebase SDK 및 폼 로직 통합) ---
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } 
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // Firebase 초기화
+    let db;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (e) {
+      console.error("Firebase 초기화 에러:", e);
+    }
+
+    // DOM 요소 캐싱
+    const formContainer = document.getElementById('form-container');
+    const successContainer = document.getElementById('success-container');
+    const form = document.getElementById('info-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const globalError = document.getElementById('global-error');
+
+    // 입력 필드 캐싱
+    const nameInput = document.getElementById('name');
+    const phoneInput = document.getElementById('phone');
+    const emailInput = document.getElementById('email');
+    const addressInput = document.getElementById('address');
+    const memoInput = document.getElementById('memo');
+    const memoCounter = document.getElementById('memo-counter');
+
+    // 에러 표기 영역 캐싱
+    const errName = document.getElementById('error-name');
+    const errPhone = document.getElementById('error-phone');
+    const errEmail = document.getElementById('error-email');
+    const errMemo = document.getElementById('error-memo');
+
+    // 정규식 정의
+    const phoneRegex = /^010-\d{3,4}-\d{4}$/;
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+    // 실시간 글자수 계산기 (Memo)
+    memoInput.addEventListener('input', () => {
+      const length = memoInput.value.length;
+      memoCounter.textContent = `${length} / 500자`;
+      if (length > 500) {
+        memoCounter.classList.add('text-red-500');
+        showError(errMemo, memoInput, "메모는 500자 이내로 입력해 주세요.");
+      } else {
+        memoCounter.classList.remove('text-red-500');
+        hideError(errMemo, memoInput);
+      }
+    });
+
+    // 개별 필드 에러 유틸리티
+    function showError(element, inputElement, message) {
+      element.textContent = message;
+      element.classList.remove('hidden');
+      inputElement.classList.add('border-red-500', 'focus:ring-red-500/20', 'focus:border-red-500');
+      inputElement.classList.remove('border-slate-200', 'focus:ring-blue-500/20', 'focus:border-blue-500');
+    }
+
+    function hideError(element, inputElement) {
+      element.textContent = "";
+      element.classList.add('hidden');
+      inputElement.classList.remove('border-red-500', 'focus:ring-red-500/20', 'focus:border-red-500');
+      inputElement.classList.add('border-slate-200', 'focus:ring-blue-500/20', 'focus:border-blue-500');
+    }
+
+    // 데이터 유효성 검증 로직
+    function validateForm() {
+      let isValid = true;
+
+      // 1. 이름 검증
+      const nameVal = nameInput.value.trim();
+      if (!nameVal) {
+        showError(errName, nameInput, "이름을 입력해 주세요.");
+        isValid = false;
+      } else if (nameVal.length > 50) {
+        showError(errName, nameInput, "이름은 50자 이내로 입력해 주세요.");
+        isValid = false;
+      } else {
+        hideError(errName, nameInput);
+      }
+
+      // 2. 전화번호 검증
+      const phoneVal = phoneInput.value.trim();
+      if (!phoneVal) {
+        showError(errPhone, phoneInput, "전화번호를 입력해 주세요.");
+        isValid = false;
+      } else if (!phoneRegex.test(phoneVal)) {
+        showError(errPhone, phoneInput, "올바른 전화번호 형식(예: 010-1234-5678)으로 입력해 주세요.");
+        isValid = false;
+      } else {
+        hideError(errPhone, phoneInput);
+      }
+
+      // 3. 이메일 검증
+      const emailVal = emailInput.value.trim();
+      if (emailVal && !emailRegex.test(emailVal)) {
+        showError(errEmail, emailInput, "올바른 이메일 형식을 입력해 주세요.");
+        isValid = false;
+      } else {
+        hideError(errEmail, emailInput);
+      }
+
+      // 4. 메모 검증
+      const memoVal = memoInput.value;
+      if (memoVal.length > 500) {
+        showError(errMemo, memoInput, "메모는 500자 이내로 작성해 주세요.");
+        isValid = false;
+      } else {
+        hideError(errMemo, memoInput);
+      }
+
+      return isValid;
+    }
+
+    // 폼 제출 이벤트 리스너
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      globalError.classList.add('hidden');
+      globalError.textContent = "";
+
+      // 유효성 체크 실패 시 전송 차단
+      if (!validateForm()) return;
+
+      // 제출 상태UI 처리 (중복 제출 방지 및 비활성화)
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `
+        <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        저장 중…
+      `;
+
+      // 데이터 준비 (명세된 데이터만 전송)
+      const submissionData = {
+        name: nameInput.value.trim(),
+        phone: phoneInput.value.trim(),
+        createdAt: serverTimestamp()
+      };
+
+      // 선택적 필드 추가
+      const emailVal = emailInput.value.trim();
+      if (emailVal) submissionData.email = emailVal;
+
+      const addressVal = addressInput.value.trim();
+      if (addressVal) submissionData.address = addressVal;
+
+      const memoVal = memoInput.value;
+      if (memoVal) submissionData.memo = memoVal;
+
+      try {
+        if (!db) {
+          throw new Error("firebase_not_ready");
+        }
+
+        // Firestore 전송
+        await addDoc(collection(db, "submissions"), submissionData);
+
+        // 성공 UI 변경
+        formContainer.classList.add('hidden');
+        successContainer.classList.remove('hidden');
+
+      } catch (error) {
+        console.error("Firestore 저장 실패:", error);
+        
+        globalError.classList.remove('hidden');
+        if (error.code === 'permission-denied') {
+          globalError.innerHTML = `
+            <strong>제출 실패:</strong> Firestore 보안 규칙이 적용되지 않았습니다. <br>
+            배포 가이드 3단계를 확인하세요.
+          `;
+        } else if (error.message === 'firebase_not_ready') {
+          globalError.textContent = "Firebase 서비스 연결에 실패했습니다. 네트워크 상태를 확인해 주세요.";
+        } else {
+          globalError.textContent = `데이터를 전송하는 도중 일시적인 네트워크 오류가 발생했습니다: ${error.message || error.code}`;
+        }
+      } finally {
+        // 버튼 원래 상태로 복구
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = "제출하기";
+      }
+    });
+
+    // 다시 작성하기 이벤트 리스너
+    resetBtn.addEventListener('click', () => {
+      form.reset();
+      memoCounter.textContent = "0 / 500자";
+      
+      // 개별 에러 UI 리셋
+      hideError(errName, nameInput);
+      hideError(errPhone, phoneInput);
+      hideError(errEmail, emailInput);
+      hideError(errMemo, memoInput);
+      globalError.classList.add('hidden');
+
+      // 화면 리셋
+      successContainer.classList.add('hidden');
+      formContainer.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
